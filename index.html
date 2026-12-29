@@ -31,22 +31,22 @@
 
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
           এ
         </div>
-        <div>
-          <h1 class="text-lg font-bold leading-tight">আমার এক্সাম অ্যাসিস্ট্যান্ট</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">MCQ মক টেস্ট ও সৃজনশীল মূল্যায়ন</p>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold leading-tight truncate">আমার এক্সাম অ্যাসিস্ট্যান্ট</h1>
+          <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400">MCQ মক টেস্ট ও সৃজনশীল মূল্যায়ন</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="themeToggle" type="button" title="থিম পরিবর্তন" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="themeToggle" type="button" title="থিম পরিবর্তন" class="w-9 h-9 shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm inline-flex items-center justify-center">
           🌙
         </button>
-        <button id="historyBtn" type="button" title="পরীক্ষার ইতিহাস" class="px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-sm font-medium">📚 হিস্ট্রি</button>
-        <button id="openSettings" type="button" title="API সেটিংস" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium flex items-center gap-1.5">
+        <button id="historyBtn" type="button" title="পরীক্ষার ইতিহাস" class="h-9 px-2 sm:px-3 shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-medium whitespace-nowrap">📚 <span class="hidden sm:inline">হিস্ট্রি</span></button>
+        <button id="openSettings" type="button" title="API সেটিংস" class="h-9 w-9 sm:w-auto sm:px-3 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium inline-flex items-center justify-center gap-1.5">
           <span>⚙️</span>
           <span class="hidden sm:inline">সেটিংস</span>
         </button>
