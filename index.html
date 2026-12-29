@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আমার এক্সাম অ্যাসিস্ট্যান্ট</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Hind Siliguri', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          এ
+        </div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">আমার এক্সাম অ্যাসিস্ট্যান্ট</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">MCQ মক টেস্ট ও সৃজনশীল মূল্যায়ন</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" type="button" title="থিম পরিবর্তন" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
+          🌙
+        </button>
+        <button id="openSettings" type="button" title="API সেটিংস" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium flex items-center gap-1.5">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">সেটিংস</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-3xl mx-auto px-4 py-5 pb-16">
+    <!-- API Key Warning Banner -->
+    <div id="apiBanner" class="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-sm flex items-center justify-between gap-3">
+      <span>⚠️ ব্যবহারের আগে সেটিংসে গিয়ে আপনার ফ্রি Gemini API Key সেভ করুন।</span>
+      <button onclick="openSettingsModal()" class="shrink-0 px-3 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">সেট করুন</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-200/70 dark:bg-slate-800 rounded-2xl mb-6">
+      <button id="tabMcq" type="button" class="py-2.5 px-3 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">
+        📝 MCQ মক টেস্ট
+      </button>
+      <button id="tabCreative" type="button" class="py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+        ✍️ সৃজনশীল যাচাই
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: MCQ MODE ==================== -->
+    <section id="mcqSection" class="space-y-5">
+
+      <!-- Step 1: Upload -->
+      <div id="mcqUploadView" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h2 class="text-lg font-bold mb-1">বইয়ের MCQ পাতার ছবি দিন</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
+          ক্যামেরা দিয়ে ছবি তুলুন অথবা গ্যালারি থেকে সিলেক্ট করুন। AI স্বয়ংক্রিয়ভাবে দাগানো উত্তর বাদ দিয়ে প্রশ্ন ও উদ্দীপক সাজিয়ে দেবে।
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <label class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/20 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">
+            <span class="text-3xl">📷</span>
+            <span class="font-semibold text-sm text-indigo-700 dark:text-indigo-300">ক্যামেরা দিয়ে ছবি তুলুন</span>
+            <input id="mcqCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <label class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span class="text-3xl">🖼️</span>
+            <span class="font-semibold text-sm text-slate-700 dark:text-slate-200">গ্যালারি থেকে আপলোড</span>
+            <input id="mcqGalleryInput" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+        </div>
+
+        <div id="mcqPreviewWrap" class="hidden mb-4">
+          <p class="text-xs font-medium text-slate-500 mb-2">নির্বাচিত ছবি (<span id="mcqImageCount">0</span>টি):</p>
+          <div id="mcqPreviewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="extractMcqBtn" type="button" disabled class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            প্রশ্ন এক্সট্র্যাক্ট করুন
+          </button>
+          <button id="clearMcqImgBtn" type="button" class="hidden py-3 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+            মুছে ফেলুন
+          </button>
+        </div>
+
+        <div id="mcqLoading" class="hidden mt-4 p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
+          <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <span class="text-sm font-medium text-indigo-800 dark:text-indigo-200">ছবি কম্প্রেস ও AI দিয়ে প্রশ্ন তৈরি হচ্ছে...</span>
+        </div>
+        <div id="mcqError" class="hidden mt-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300"></div>
+      </div>
+
+      <!-- Step 2: Review & Select -->
+      <div id="mcqReviewView" class="hidden space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">প্রশ্ন বাছাই ও সংশোধন</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">যে প্রশ্নগুলোতে পরীক্ষা দিতে চান টিক দিন। চাইলে বানান বা সঠিক উত্তর বদলাতে পারেন।</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-medium flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg">
+              <input id="useTimerCheck" type="checkbox" checked class="accent-indigo-600" />
+              টাইমার (১ মি./প্রশ্ন)
+            </label>
+            <button id="backToUploadBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700">নতুন ছবি</button>
+          </div>
+        </div>
+
+        <div id="reviewList" class="space-y-3"></div>
+
+        <div class="sticky bottom-3 z-20">
+          <button id="startExamBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg transition">
+            মক টেস্ট শুরু করুন (<span id="selectedCount">0</span>টি প্রশ্ন)
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Exam Mode -->
+      <div id="mcqExamView" class="hidden space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-[69px] z-20 shadow-sm">
+          <span class="text-sm font-semibold">প্রশ্ন: <span id="examProgress">0/0</span></span>
+          <span id="examTimerBadge" class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold text-sm">
+            ⏱️ 00:00
+          </span>
+        </div>
+
+        <div id="examQuestionsContainer" class="space-y-4"></div>
+
+        <button id="submitExamBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-lg transition">
+          পরীক্ষা সাবমিট করুন
+        </button>
+      </div>
+
+      <!-- Step 4: Result & Analysis -->
+      <div id="mcqResultView" class="hidden space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 text-center space-y-4">
+          <h2 class="text-xl font-bold">ফলাফল ও বিশ্লেষণ</h2>
+          <div class="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400" id="scorePercent">0%</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+              <div class="text-xl font-bold text-emerald-600 dark:text-emerald-400" id="resCorrect">0</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400">সঠিক</div>
+            </div>
+            <div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800">
+              <div class="text-xl font-bold text-red-600 dark:text-red-400" id="resWrong">0</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400">ভুল</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+              <div class="text-xl font-bold text-amber-600 dark:text-amber-400" id="resSkipped">0</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400">উত্তর দেননি</div>
+            </div>
+          </div>
+          <div class="flex gap-2 justify-center pt-1">
+            <button id="retakeBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm hover:bg-slate-200 dark:hover:bg-slate-700">আবার দিন</button>
+            <button id="newTestBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700">নতুন মক টেস্ট</button>
+          </div>
+        </div>
+
+        <div id="reviewResultsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CREATIVE MODE ==================== -->
+    <section id="creativeSection" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-lg font-bold">সৃজনশীল উত্তর যাচাই (NCTB রুব্রিক)</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            উদ্দীপকসহ সৃজনশীল প্রশ্নের ছবি এবং আপনার হাতে লেখা উত্তরপত্রের ছবি দিন। AI ক(১), খ(২), গ(৩) ও ঘ(৪) অংশ অনুযায়ী নম্বর ও পরামর্শ দেবে।
+          </p>
+        </div>
+
+        <!-- Question Paper Image -->
+        <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+          <h3 class="font-semibold text-sm">১. সৃজনশীল প্রশ্নের ছবি (উদ্দীপক ও ক, খ, গ, ঘ)</h3>
+          <div class="flex gap-2">
+            <label class="cursor-pointer px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-sm font-medium border border-indigo-200 dark:border-indigo-800">
+              📷 ক্যামেরা
+              <input id="cqQuestionCamera" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <label class="cursor-pointer px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-medium border border-slate-200 dark:border-slate-700">
+              🖼️ গ্যালারি
+              <input id="cqQuestionGallery" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+          <div id="cqQuestionPreview" class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-2"></div>
+        </div>
+
+        <!-- Answer Sheet Images -->
+        <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+          <h3 class="font-semibold text-sm">২. আপনার হাতে লেখা খাতার ছবি (একাধিক পেজ দেওয়া যাবে)</h3>
+          <div class="flex gap-2">
+            <label class="cursor-pointer px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-sm font-medium border border-emerald-200 dark:border-emerald-800">
+              📷 ক্যামেরা
+              <input id="cqAnswerCamera" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <label class="cursor-pointer px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-medium border border-slate-200 dark:border-slate-700">
+              🖼️ গ্যালারি
+              <input id="cqAnswerGallery" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+          <div id="cqAnswerPreview" class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-2"></div>
+        </div>
+
+        <button id="evaluateCqBtn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">
+          খাতা মূল্যায়ন করুন
+        </button>
+
+        <div id="cqLoading" class="hidden p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 flex items-center gap-3">
+          <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <span class="text-sm font-medium text-indigo-800 dark:text-indigo-200">AI আপনার সৃজনশীল খাতা মূল্যায়ন করছে...</span>
+        </div>
+        <div id="cqError" class="hidden p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300"></div>
+      </div>
+
+      <div id="cqResultContainer" class="hidden space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">API সেটিংস</h2>
+        <button id="closeSettings" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✖</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium mb-1">Gemini API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-xs text-slate-500 mt-1">এটি শুধু আপনার ব্রাউজারের localStorage-এ সেভ থাকবে।</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">মডেল</label>
+          <select id="modelSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (দ্রুত ও রেকমেন্ডেড)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- State ----------
+    let mcqImages = [];
+    let extractedQuestions = [];
+    let selectedExamQuestions = [];
+    let userAnswers = {};
+    let timerInterval = null;
+    let cqQuestionImages = [];
+    let cqAnswerImages = [];
+
+    const optionLabels = ['ক', 'খ', 'গ', 'ঘ'];
+
+    // ---------- Theme ----------
+    const themeToggle = document.getElementById('themeToggle');
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      themeToggle.textContent = dark ? '☀️' : '🌙';
+      localStorage.setItem('exam_theme', dark ? 'dark' : 'light');
+    }
+    applyTheme(localStorage.getItem('exam_theme') === 'dark');
+    themeToggle.addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    // ---------- Settings ----------
+    const settingsModal = document.getElementById('settingsModal');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelSelect = document.getElementById('modelSelect');
+    const apiBanner = document.getElementById('apiBanner');
+
+    function getApiKey() {
+      return localStorage.getItem('gemini_api_key') || '';
+    }
+    function getModel() {
+      return localStorage.getItem('gemini_model') || 'gemini-2.5-flash';
+    }
+    function updateApiBanner() {
+      apiBanner.classList.toggle('hidden', !!getApiKey());
+    }
+    function openSettingsModal() {
+      apiKeyInput.value = getApiKey();
+      modelSelect.value = getModel();
+      settingsModal.classList.remove('hidden');
+    }
+    window.openSettingsModal = openSettingsModal;
+
+    document.getElementById('openSettings').addEventListener('click', openSettingsModal);
+    document.getElementById('closeSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
+      localStorage.setItem('gemini_model', modelSelect.value);
+      updateApiBanner();
+      settingsModal.classList.add('hidden');
+    });
+    updateApiBanner();
+
+    // ---------- Tabs ----------
+    const tabMcq = document.getElementById('tabMcq');
+    const tabCreative = document.getElementById('tabCreative');
+    const mcqSection = document.getElementById('mcqSection');
+    const creativeSection = document.getElementById('creativeSection');
+
+    tabMcq.addEventListener('click', () => {
+      mcqSection.classList.remove('hidden');
+      creativeSection.classList.add('hidden');
+      tabMcq.className = 'py-2.5 px-3 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+      tabCreative.className = 'py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+    });
+    tabCreative.addEventListener('click', () => {
+      creativeSection.classList.remove('hidden');
+      mcqSection.classList.add('hidden');
+      tabCreative.className = 'py-2.5 px-3 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+      tabMcq.className = 'py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+    });
+
+    // ---------- Image Compression Helper ----------
+    function compressImage(file, maxWidth = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1];
+            resolve({ dataUrl, base64, mimeType: 'image/jpeg' });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderThumbnails(container, arr, onRemove) {
+      container.innerHTML = '';
+      arr.forEach((item, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 aspect-square bg-slate-100 dark:bg-slate-800';
+        wrap.innerHTML = `
+          <img src="${item.dataUrl}" class="w-full h-full object-cover" />
+          <button type="button" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white text-xs flex items-center justify-center">✖</button>
+        `;
+        wrap.querySelector('button').addEventListener('click', () => onRemove(idx));
+        container.appendChild(wrap);
+      });
+    }
+
+    // ---------- Gemini API Caller ----------
+    async function callGeminiVision(images, promptText) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        openSettingsModal();
+        throw new Error('অনুগ্রহ করে প্রথমে সেটিংসে আপনার Gemini API Key সেভ করুন।');
+      }
+      const model = getModel();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const parts = images.map(img => ({
+        inlineData: { mimeType: img.mimeType, data: img.base64 }
+      }));
+      parts.push({ text: promptText });
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.2
+          }
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `API Error (${res.status})`);
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!text) throw new Error('AI থেকে কোনো উত্তর পাওয়া যায়নি।');
+      return JSON.parse(text);
+    }
+
+    // ---------- MCQ Upload Logic ----------
+    const mcqPreviewWrap = document.getElementById('mcqPreviewWrap');
+    const mcqPreviewGrid = document.getElementById('mcqPreviewGrid');
+    const mcqImageCount = document.getElementById('mcqImageCount');
+    const extractMcqBtn = document.getElementById('extractMcqBtn');
+    const clearMcqImgBtn = document.getElementById('clearMcqImgBtn');
+
+    function updateMcqUploadUI() {
+      mcqImageCount.textContent = mcqImages.length;
+      mcqPreviewWrap.classList.toggle('hidden', mcqImages.length === 0);
+      clearMcqImgBtn.classList.toggle('hidden', mcqImages.length === 0);
+      extractMcqBtn.disabled = mcqImages.length === 0;
+      renderThumbnails(mcqPreviewGrid, mcqImages, (idx) => {
+        mcqImages.splice(idx, 1);
+        updateMcqUploadUI();
+      });
+    }
+
+    async function handleMcqFiles(files) {
+      for (const file of files) {
+        const compressed = await compressImage(file);
+        mcqImages.push(compressed);
+      }
+      updateMcqUploadUI();
+    }
+
+    document.getElementById('mcqCameraInput').addEventListener('change', (e) => handleMcqFiles(e.target.files));
+    document.getElementById('mcqGalleryInput').addEventListener('change', (e) => handleMcqFiles(e.target.files));
+    clearMcqImgBtn.addEventListener('click', () => {
+      mcqImages = [];
+      updateMcqUploadUI();
+    });
+
+    // ---------- MCQ Extract ----------
+    const mcqUploadView = document.getElementById('mcqUploadView');
+    const mcqReviewView = document.getElementById('mcqReviewView');
+    const mcqExamView = document.getElementById('mcqExamView');
+    const mcqResultView = document.getElementById('mcqResultView');
+    const mcqLoading = document.getElementById('mcqLoading');
+    const mcqError = document.getElementById('mcqError');
+
+    extractMcqBtn.addEventListener('click', async () => {
+      mcqError.classList.add('hidden');
+      mcqLoading.classList.remove('hidden');
+      extractMcqBtn.disabled = true;
+
+      const prompt = `আপনি একজন দক্ষ বাংলা ও ইংরেজি MCQ প্রশ্ন এক্সট্র্যাক্টর। দেওয়া বইয়ের পাতার ছবি থেকে সবগুলো MCQ প্রশ্ন আলাদা করুন।
+নিয়মাবলি:
+১. প্রশ্নের নিচে বা পাশে থাকা "উত্তর: ক/খ/গ/ঘ" অংশটি প্রশ্ন বা অপশন থেকে সম্পূর্ণ বাদ দিন।
+২. অপশনে কলমের গোল দাগ, টিক চিহ্ন বা হাইলাইট থাকলে তা ইগনোর করে পরিষ্কার টেক্সট নিন।
+৩. একটি উদ্দীপক (Stem) এর অধীনে একাধিক প্রশ্ন থাকলে প্রতিটি প্রাসঙ্গিক প্রশ্নের সাথে উদ্দীপকটি যুক্ত করে দিন।
+৪. সঠিক উত্তর না দেওয়া থাকলে AI-এর জ্ঞান ব্যবহার করে সঠিক উত্তর নির্ধারণ করুন।
+৫. শুধুমাত্র নিচের JSON ফরম্যাটে একটি Array রিটার্ন করুন:
+[
+  {
+    "question": "উদ্দীপক (যদি থাকে) + মূল প্রশ্ন",
+    "options": ["অপশন ক", "অপশন খ", "অপশন গ", "অপশন ঘ"],
+    "correctIndex": 0,
+    "explanation": "কেন এটি সঠিক উত্তর তার সংক্ষিপ্ত ব্যাখ্যা বাংলায়"
+  }
+]`;
+
+      try {
+        const result = await callGeminiVision(mcqImages, prompt);
+        if (!Array.isArray(result) || result.length === 0) {
+          throw new Error('ছবি থেকে কোনো MCQ প্রশ্ন খুঁজে পাওয়া যায়নি।');
+        }
+        extractedQuestions = result.map((q, i) => ({
+          id: i,
+          selected: true,
+          question: q.question || '',
+          options: Array.isArray(q.options) && q.options.length === 4 ? q.options : ['', '', '', ''],
+          correctIndex: typeof q.correctIndex === 'number' ? q.correctIndex : 0,
+          explanation: q.explanation || ''
+        }));
+        renderReviewList();
+        mcqUploadView.classList.add('hidden');
+        mcqReviewView.classList.remove('hidden');
+      } catch (err) {
+        mcqError.textContent = err.message;
+        mcqError.classList.remove('hidden');
+      } finally {
+        mcqLoading.classList.add('hidden');
+        extractMcqBtn.disabled = false;
+      }
+    });
+
+    function updateSelectedCount() {
+      const count = extractedQuestions.filter(q => q.selected).length;
+      document.getElementById('selectedCount').textContent = count;
+      document.getElementById('startExamBtn').disabled = count === 0;
+    }
+
+    function renderReviewList() {
+      const list = document.getElementById('reviewList');
+      list.innerHTML = '';
+      extractedQuestions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3';
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <input type="checkbox" ${q.selected ? 'checked' : ''} class="mt-1.5 w-4 h-4 accent-indigo-600 q-check" />
+            <div class="flex-1 space-y-2">
+              <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">প্রশ্ন ${idx + 1}</div>
+              <textarea rows="2" class="w-full p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm q-text">${q.question}</textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${q.options.map((opt, oIdx) => `
+                  <div class="flex items-center gap-1.5">
+                    <input type="radio" name="correct_${idx}" ${q.correctIndex === oIdx ? 'checked' : ''} class="accent-emerald-600 q-correct" data-oidx="${oIdx}" title="সঠিক উত্তর হিসেবে সেট করুন" />
+                    <span class="text-xs font-bold">${optionLabels[oIdx]}.</span>
+                    <input type="text" value="${opt.replace(/"/g, '&quot;')}" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm q-opt" data-oidx="${oIdx}" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        card.querySelector('.q-check').addEventListener('change', (e) => {
+          q.selected = e.target.checked;
+          updateSelectedCount();
+        });
+        card.querySelector('.q-text').addEventListener('input', (e) => q.question = e.target.value);
+        card.querySelectorAll('.q-opt').forEach(inp => {
+          inp.addEventListener('input', (e) => q.options[Number(e.target.dataset.oidx)] = e.target.value);
+        });
+        card.querySelectorAll('.q-correct').forEach(rad => {
+          rad.addEventListener('change', (e) => q.correctIndex = Number(e.target.dataset.oidx));
+        });
+        list.appendChild(card);
+      });
+      updateSelectedCount();
+    }
+
+    document.getElementById('backToUploadBtn').addEventListener('click', () => {
+      mcqReviewView.classList.add('hidden');
+      mcqUploadView.classList.remove('hidden');
+    });
+
+    // ---------- Start Exam ----------
+    function startExam() {
+      selectedExamQuestions = extractedQuestions.filter(q => q.selected);
+      userAnswers = {};
+      mcqReviewView.classList.add('hidden');
+      mcqResultView.classList.add('hidden');
+      mcqExamView.classList.remove('hidden');
+
+      const container = document.getElementById('examQuestionsContainer');
+      container.innerHTML = '';
+      selectedExamQuestions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3';
+        card.innerHTML = `
+          <div class="font-semibold text-sm sm:text-base whitespace-pre-line">
+            <span class="text-indigo-600 dark:text-indigo-400 mr-1">${idx + 1}.</span>${q.question}
+          </div>
+          <div class="space-y-2">
+            ${q.options.map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition">
+                <input type="radio" name="exam_q_${idx}" value="${oIdx}" class="accent-indigo-600" />
+                <span class="text-sm font-medium">${optionLabels[oIdx]}) ${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        card.querySelectorAll('input[type="radio"]').forEach(r => {
+          r.addEventListener('change', (e) => {
+            userAnswers[idx] = Number(e.target.value);
+            document.getElementById('examProgress').textContent = `${Object.keys(userAnswers).length}/${selectedExamQuestions.length}`;
+          });
+        });
+        container.appendChild(card);
+      });
+
+      document.getElementById('examProgress').textContent = `0/${selectedExamQuestions.length}`;
+
+      if (timerInterval) clearInterval(timerInterval);
+      const timerBadge = document.getElementById('examTimerBadge');
+      if (document.getElementById('useTimerCheck').checked) {
+        let timeLeft = selectedExamQuestions.length * 60;
+        timerBadge.classList.remove('hidden');
+        const updateTimer = () => {
+          const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+          const s = String(timeLeft % 60).padStart(2, '0');
+          timerBadge.textContent = `⏱️ ${m}:${s}`;
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            submitExam();
+          }
+          timeLeft--;
+        };
+        updateTimer();
+        timerInterval = setInterval(updateTimer, 1000);
+      } else {
+        timerBadge.classList.add('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function submitExam() {
+      if (timerInterval) clearInterval(timerInterval);
+      let correct = 0, wrong = 0, skipped = 0;
+
+      const reviewList = document.getElementById('reviewResultsList');
+      reviewList.innerHTML = '';
+
+      selectedExamQuestions.forEach((q, idx) => {
+        const chosen = userAnswers[idx];
+        let status = 'skipped';
+        if (chosen === undefined) {
+          skipped++;
+        } else if (chosen === q.correctIndex) {
+          correct++;
+          status = 'correct';
+        } else {
+          wrong++;
+          status = 'wrong';
+        }
+
+        const borderClass = status === 'correct'
+          ? 'border-emerald-300 dark:border-emerald-700'
+          : status === 'wrong'
+          ? 'border-red-300 dark:border-red-700'
+          : 'border-amber-300 dark:border-amber-700';
+
+        const card = document.createElement('div');
+        card.className = `bg-white dark:bg-slate-900 rounded-2xl p-4 border-2 ${borderClass} space-y-2`;
+        card.innerHTML = `
+          <div class="font-semibold text-sm whitespace-pre-line">${idx + 1}. ${q.question}</div>
+          <div class="text-xs space-y-1">
+            <div class="text-emerald-700 dark:text-emerald-400 font-semibold">✅ সঠিক উত্তর: ${optionLabels[q.correctIndex]}) ${q.options[q.correctIndex]}</div>
+            ${chosen !== undefined && chosen !== q.correctIndex ? `<div class="text-red-600 dark:text-red-400 font-semibold">❌ আপনার উত্তর: ${optionLabels[chosen]}) ${q.options[chosen]}</div>` : ''}
+            ${chosen === undefined ? `<div class="text-amber-600 dark:text-amber-400 font-semibold">⚠️ আপনি উত্তর দেননি</div>` : ''}
+          </div>
+          ${q.explanation ? `<div class="mt-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-300"><strong>ব্যাখ্যা:</strong> ${q.explanation}</div>` : ''}
+        `;
+        reviewList.appendChild(card);
+      });
+
+      const pct = Math.round((correct / selectedExamQuestions.length) * 100);
+      document.getElementById('scorePercent').textContent = `${pct}% (${correct}/${selectedExamQuestions.length})`;
+      document.getElementById('resCorrect').textContent = correct;
+      document.getElementById('resWrong').textContent = wrong;
+      document.getElementById('resSkipped').textContent = skipped;
+
+      mcqExamView.classList.add('hidden');
+      mcqResultView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('startExamBtn').addEventListener('click', startExam);
+    document.getElementById('submitExamBtn').addEventListener('click', submitExam);
+    document.getElementById('retakeBtn').addEventListener('click', startExam);
+    document.getElementById('newTestBtn').addEventListener('click', () => {
+      mcqResultView.classList.add('hidden');
+      mcqUploadView.classList.remove('hidden');
+    });
+
+    // ---------- Creative Answer Checker ----------
+    const cqQuestionPreview = document.getElementById('cqQuestionPreview');
+    const cqAnswerPreview = document.getElementById('cqAnswerPreview');
+
+    async function handleCqFiles(files, targetArr, previewEl) {
+      for (const file of files) {
+        const compressed = await compressImage(file, 1200, 0.8);
+        targetArr.push(compressed);
+      }
+      renderThumbnails(previewEl, targetArr, (idx) => {
+        targetArr.splice(idx, 1);
+        renderThumbnails(previewEl, targetArr, arguments.callee);
+      });
+    }
+
+    document.getElementById('cqQuestionCamera').addEventListener('change', (e) => handleCqFiles(e.target.files, cqQuestionImages, cqQuestionPreview));
+    document.getElementById('cqQuestionGallery').addEventListener('change', (e) => handleCqFiles(e.target.files, cqQuestionImages, cqQuestionPreview));
+    document.getElementById('cqAnswerCamera').addEventListener('change', (e) => handleCqFiles(e.target.files, cqAnswerImages, cqAnswerPreview));
+    document.getElementById('cqAnswerGallery').addEventListener('change', (e) => handleCqFiles(e.target.files, cqAnswerImages, cqAnswerPreview));
+
+    document.getElementById('evaluateCqBtn').addEventListener('click', async () => {
+      const errBox = document.getElementById('cqError');
+      const loading = document.getElementById('cqLoading');
+      const resultBox = document.getElementById('cqResultContainer');
+      errBox.classList.add('hidden');
+      resultBox.classList.add('hidden');
+
+      if (cqQuestionImages.length === 0 || cqAnswerImages.length === 0) {
+        errBox.textContent = 'অনুগ্রহ করে প্রশ্নপত্র এবং উত্তরপত্র—উভয়েরই কমপক্ষে ১টি করে ছবি দিন।';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      loading.classList.remove('hidden');
+      const allImages = [...cqQuestionImages, ...cqAnswerImages];
+      const prompt = `প্রথম ${cqQuestionImages.length}টি ছবি হলো সৃজনশীল প্রশ্নের ছবি এবং পরের ${cqAnswerImages.length}টি ছবি হলো শিক্ষার্থীর হাতে লেখা উত্তরপত্র।
+বাংলাদেশ NCTB সৃজনশীল মূল্যায়ন নিয়ম (ক=১, খ=২, গ=৩, ঘ=৪, মোট=১০) অনুযায়ী প্রতিটি অংশ মূল্যায়ন করুন।
+শুধুমাত্র নিচের JSON ফরম্যাটে উত্তর দিন:
+{
+  "totalMarks": 0,
+  "parts": [
+    {
+      "part": "ক",
+      "maxMarks": 1,
+      "obtainedMarks": 1,
+      "feedback": "মন্তব্য ও ভুল-ত্রুটি",
+      "suggestion": "আরও ভালো করার পরামর্শ"
+    }
+  ],
+  "overallComment": "সার্বিক মন্তব্য"
+}`;
+
+      try {
+        const res = await callGeminiVision(allImages, prompt);
+        resultBox.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+            <div class="text-sm text-slate-500">মোট প্রাপ্ত নম্বর</div>
+            <div class="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">${res.totalMarks ?? 0} / ১০</div>
+            <p class="text-sm text-slate-700 dark:text-slate-300">${res.overallComment || ''}</p>
+          </div>
+          ${(res.parts || []).map(p => `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-base">অংশ (${p.part})</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold text-sm">${p.obtainedMarks} / ${p.maxMarks}</span>
+              </div>
+              <p class="text-sm text-slate-700 dark:text-slate-300"><strong>মন্তব্য:</strong> ${p.feedback || ''}</p>
+              <p class="text-sm text-emerald-700 dark:text-emerald-400"><strong>পরামর্শ:</strong> ${p.suggestion || ''}</p>
+            </div>
+          `).join('')}
+        `;
+        resultBox.classList.remove('hidden');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        loading.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
