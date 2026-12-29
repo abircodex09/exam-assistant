@@ -566,39 +566,63 @@
       }));
       parts.push({ text: promptText });
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 120000);
-      let res;
-      try {
-        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
-          })
-        });
-      } catch (error) {
-        if (error.name === 'AbortError') throw new Error('Gemini API অনুরোধের সময় শেষ হয়েছে। আবার চেষ্টা করুন।');
-        throw new Error('Gemini API-তে সংযোগ করা যায়নি: ' + error.message);
-      } finally {
-        clearTimeout(timeoutId);
-      }
+      const maxAttempts = 3;
+      let lastError = null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 120000);
+        let res;
+        try {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+            })
+          });
+        } catch (error) {
+          clearTimeout(timeoutId);
+          if (error.name === 'AbortError') {
+            lastError = new Error('Gemini API অনুরোধের সময় শেষ হয়েছে।');
+          } else {
+            lastError = new Error('Gemini API-তে সংযোগ করা যায়নি: ' + error.message);
+          }
+          if (attempt < maxAttempts && error.name !== 'AbortError') {
+            await new Promise(resolve => setTimeout(resolve, attempt * 3000));
+            continue;
+          }
+          throw lastError;
+        } finally {
+          clearTimeout(timeoutId);
+        }
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error?.message || `Gemini API Error (${res.status})`);
-      const responseText = (data?.candidates?.[0]?.content?.parts || []).map(part => part.text || '').join('').trim();
-      if (!responseText) {
-        const reason = data?.promptFeedback?.blockReason;
-        throw new Error(reason ? 'Gemini অনুরোধটি ব্লক করেছে: ' + reason : 'AI থেকে কোনো উত্তর পাওয়া যায়নি।');
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const responseText = (data?.candidates?.[0]?.content?.parts || []).map(part => part.text || '').join('').trim();
+          if (!responseText) {
+            const reason = data?.promptFeedback?.blockReason;
+            throw new Error(reason ? 'Gemini অনুরোধটি ব্লক করেছে: ' + reason : 'AI থেকে কোনো উত্তর পাওয়া যায়নি।');
+          }
+          const cleanText = responseText.replace(/^\`\`\`(?:json)?\\s*/i, '').replace(/\\s*\`\`\`$/, '');
+          try {
+            return JSON.parse(cleanText);
+          } catch {
+            throw new Error('Gemini বৈধ JSON দেয়নি। আবার চেষ্টা করুন।');
+          }
+        }
+
+        const apiMessage = data?.error?.message || `Gemini API Error (${res.status})`;
+        const transient = [408, 429, 500, 502, 503, 504, 529].includes(res.status);
+        lastError = new Error(apiMessage);
+        if (transient && attempt < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, attempt * 4000));
+          continue;
+        }
+        throw lastError;
       }
-      const cleanText = responseText.replace(/^\`\`\`(?:json)?\s*/i, '').replace(/\s*\`\`\`$/, '');
-      try {
-        return JSON.parse(cleanText);
-      } catch {
-        throw new Error('Gemini বৈধ JSON দেয়নি। আবার চেষ্টা করুন।');
-      }
+      throw lastError || new Error('Gemini অনুরোধটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
     }
 
     // ---------- MCQ Upload Logic ----------
