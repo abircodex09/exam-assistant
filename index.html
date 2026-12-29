@@ -334,7 +334,10 @@
           option.textContent = model.label + ' (' + model.name + ')';
           modelSelect.appendChild(option);
         });
-        modelSelect.value = models.some(model => model.name === savedModel) ? savedModel : models[0].name;
+        const preferredModel = 'gemini-3.8-flash';
+        modelSelect.value = models.some(model => model.name === savedModel)
+          ? savedModel
+          : (models.some(model => model.name === preferredModel) ? preferredModel : models[0].name);
         localStorage.setItem('gemini_model', modelSelect.value);
         modelStatus.textContent = models.length + 'টি সমর্থিত মডেল পাওয়া গেছে।';
       } catch (error) {
