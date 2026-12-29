@@ -265,19 +265,30 @@
         <h2 class="text-lg font-bold">API সেটিংস</h2>
         <button id="closeSettings" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✖</button>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-sm font-medium mb-1">Gemini API Key</label>
-          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <p class="text-xs text-slate-500 mt-1">এটি শুধু আপনার ব্রাউজারের localStorage-এ সেভ থাকবে।</p>
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">মডেল</label>
-          <select id="modelSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
-            <option value="">API Key সেভ করে মডেল লোড করুন</option>
+      <div class="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+        <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+          <div class="font-semibold text-sm">১. Gemini (Primary)</div>
+          <label class="block text-xs font-medium">Gemini API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs font-medium">Gemini মডেল</label>
+          <select id="modelSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+            <option value="">Gemini API Key দিয়ে মডেল লোড করুন</option>
           </select>
-          <p id="modelStatus" class="text-xs text-slate-500 mt-1" role="status">মডেল তালিকা API থেকে লোড হবে।</p>
+          <p id="modelStatus" class="text-xs text-slate-500" role="status">Gemini মডেল তালিকা API থেকে লোড হবে।</p>
         </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="font-semibold text-sm">২. Groq (Free Vision Backup)</div>
+          <label class="block text-xs font-medium">Groq API Key</label>
+          <input id="groqKeyInput" type="password" placeholder="gsk_..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+          <p class="text-xs text-slate-500">মডেল: qwen/qwen3.8-27b · সর্বোচ্চ ৩টি ছবি/অনুরোধ। ফ্রি-টিয়ার সীমা প্রযোজ্য।</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="font-semibold text-sm">৩. OpenRouter (Free Vision Backup)</div>
+          <label class="block text-xs font-medium">OpenRouter API Key</label>
+          <input id="openRouterKeyInput" type="password" placeholder="sk-or-v1-..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+          <p class="text-xs text-slate-500">মডেল: openrouter/free · ছবি ও JSON সমর্থনকারী ফ্রি মডেলে স্বয়ংক্রিয় রাউটিং।</p>
+        </div>
+        <p class="text-xs text-amber-700 dark:text-amber-300">API Key শুধু এই ব্রাউজারের localStorage-এ থাকবে; এটি Backend Secret নয়। নিজের ব্যক্তিগত ডিভাইস ছাড়া অন্য কোথাও Key সেভ কোরো না।</p>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">সেভ করুন</button>
@@ -423,14 +434,27 @@
     const modelStatus = document.getElementById('modelStatus');
     const apiBanner = document.getElementById('apiBanner');
 
+    const groqKeyInput = document.getElementById('groqKeyInput');
+    const openRouterKeyInput = document.getElementById('openRouterKeyInput');
     function getApiKey() {
       return localStorage.getItem('gemini_api_key') || '';
     }
     function getModel() {
       return localStorage.getItem('gemini_model') || modelSelect.value || '';
     }
+    function getGroqKey() {
+      return localStorage.getItem('groq_api_key') || '';
+    }
+    function getOpenRouterKey() {
+      return localStorage.getItem('openrouter_api_key') || '';
+    }
+    function hasAnyApiKey() {
+      return !!(getApiKey() || getGroqKey() || getOpenRouterKey());
+    }
     function updateApiBanner() {
-      apiBanner.classList.toggle('hidden', !!getApiKey());
+      apiBanner.classList.toggle('hidden', hasAnyApiKey());
+      const bannerText = apiBanner.querySelector('span');
+      if (bannerText) bannerText.textContent = '⚠️ ব্যবহারের আগে সেটিংসে অন্তত একটি ফ্রি AI API Key সেভ করুন।';
     }
     async function loadGeminiModels(apiKey = getApiKey()) {
       if (!apiKey) {
@@ -471,8 +495,10 @@
     }
     function openSettingsModal() {
       apiKeyInput.value = getApiKey();
+      groqKeyInput.value = getGroqKey();
+      openRouterKeyInput.value = getOpenRouterKey();
       settingsModal.classList.remove('hidden');
-      loadGeminiModels();
+      if (getApiKey()) loadGeminiModels();
     }
     window.openSettingsModal = openSettingsModal;
 
@@ -480,10 +506,18 @@
     document.getElementById('closeSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
     document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
       const apiKey = apiKeyInput.value.trim();
+      const groqKey = groqKeyInput.value.trim();
+      const openRouterKey = openRouterKeyInput.value.trim();
       localStorage.setItem('gemini_api_key', apiKey);
+      localStorage.setItem('groq_api_key', groqKey);
+      localStorage.setItem('openrouter_api_key', openRouterKey);
       updateApiBanner();
-      await loadGeminiModels(apiKey);
-      if (modelSelect.value) localStorage.setItem('gemini_model', modelSelect.value);
+      if (apiKey) {
+        await loadGeminiModels(apiKey);
+        if (modelSelect.value) localStorage.setItem('gemini_model', modelSelect.value);
+      } else {
+        modelStatus.textContent = 'Gemini Key দেওয়া হয়নি; সেটি বাদ দিয়ে Backup API ব্যবহার হবে।';
+      }
       settingsModal.classList.add('hidden');
     });
     updateApiBanner();
@@ -552,7 +586,7 @@
     }
 
     // ---------- Gemini API Caller ----------
-    async function callGeminiVision(images, promptText) {
+    async function callGeminiVisionPrimary(images, promptText) {
       const apiKey = getApiKey();
       if (!apiKey) {
         openSettingsModal();
@@ -623,6 +657,104 @@
         throw lastError;
       }
       throw lastError || new Error('Gemini অনুরোধটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
+    }
+
+    function parseProviderJson(text) {
+      const cleaned = String(text || '').trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/, '');
+      try { return JSON.parse(cleaned); }
+      catch { throw new Error('AI বৈধ JSON দেয়নি।'); }
+    }
+
+    async function callOpenAiCompatibleVision(provider, apiKey, model, images, promptText) {
+      const content = [{ type: 'text', text: promptText }];
+      images.forEach(img => content.push({
+        type: 'image_url',
+        image_url: { url: 'data:' + (img.mimeType || 'image/jpeg') + ';base64,' + img.base64 }
+      }));
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
+      let response;
+      try {
+        response = await fetch(provider.url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'user', content }],
+            temperature: 0.2,
+            max_tokens: 8192,
+            response_format: { type: 'json_object' },
+            stream: false
+          })
+        });
+      } catch (error) {
+        if (error.name === 'AbortError') throw new Error(provider.name + ' অনুরোধের সময় শেষ হয়েছে।');
+        throw new Error(provider.name + ' সংযোগ ব্যর্থ: ' + error.message);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = payload?.error?.message || payload?.message || ('HTTP ' + response.status);
+        throw new Error(provider.name + ': ' + message);
+      }
+      const answer = payload?.choices?.[0]?.message?.content;
+      if (typeof answer !== 'string' || !answer.trim()) {
+        throw new Error(provider.name + ' থেকে কোনো উত্তর পাওয়া যায়নি।');
+      }
+      return parseProviderJson(answer);
+    }
+
+    async function callGeminiVision(images, promptText) {
+      const failures = [];
+      if (getApiKey() && getModel()) {
+        try {
+          return await callGeminiVisionPrimary(images, promptText);
+        } catch (error) {
+          failures.push('Gemini: ' + error.message);
+        }
+      }
+      if (getGroqKey()) {
+        if (images.length > 3) {
+          failures.push('Groq: এক অনুরোধে সর্বোচ্চ ৩টি ছবি সমর্থিত; এই কাজের জন্য বাদ দেওয়া হয়েছে।');
+        } else {
+          try {
+            return await callOpenAiCompatibleVision(
+              { name: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions' },
+              getGroqKey(),
+              'qwen/qwen3.8-27b',
+              images,
+              promptText
+            );
+          } catch (error) {
+            failures.push(error.message);
+          }
+        }
+      }
+      if (getOpenRouterKey()) {
+        try {
+          return await callOpenAiCompatibleVision(
+            { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions' },
+            getOpenRouterKey(),
+            'openrouter/free',
+            images,
+            promptText
+          );
+        } catch (error) {
+          failures.push(error.message);
+        }
+      }
+      if (!failures.length) {
+        openSettingsModal();
+        throw new Error('সেটিংসে অন্তত একটি API Key দিন—Gemini, Groq অথবা OpenRouter।');
+      }
+      throw new Error('সব AI API চেষ্টা করা হয়েছে, কিন্তু কোনোটি সফল হয়নি।\n' + failures.join('\n'));
     }
 
     // ---------- MCQ Upload Logic ----------
