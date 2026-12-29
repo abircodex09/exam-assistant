@@ -736,18 +736,19 @@
     const cqQuestionPreview = document.getElementById('cqQuestionPreview');
     const cqAnswerPreview = document.getElementById('cqAnswerPreview');
 
+    function renderCqThumbnails(previewEl, targetArr) {
+      renderThumbnails(previewEl, targetArr, (idx) => {
+        targetArr.splice(idx, 1);
+        renderCqThumbnails(previewEl, targetArr);
+      });
+    }
+
     async function handleCqFiles(files, targetArr, previewEl) {
       for (const file of files) {
         const compressed = await compressImage(file, 1200, 0.8);
         targetArr.push(compressed);
       }
-      renderThumbnails(previewEl, targetArr, (idx) => {
-        targetArr.splice(idx, 1);
-        renderThumbnails(previewEl, targetArr, (nextIdx) => {
-          targetArr.splice(nextIdx, 1);
-          renderThumbnails(previewEl, targetArr, arguments.callee);
-        });
-      });
+      renderCqThumbnails(previewEl, targetArr);
     }
 
     document.getElementById('cqQuestionCamera').addEventListener('change', (e) => handleCqFiles(e.target.files, cqQuestionImages, cqQuestionPreview));
