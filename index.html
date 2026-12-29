@@ -322,7 +322,7 @@
         if (!response.ok) throw new Error(payload?.error?.message || 'মডেল তালিকা পাওয়া যায়নি (' + response.status + ')');
         const models = (payload.models || [])
           .filter(model => (model.supportedGenerationMethods || []).includes('generateContent'))
-          .map(model => ({ name: (model.name || '').replace(/^models\\//, ''), label: model.displayName || model.name || '' }))
+          .map(model => ({ name: (model.name || '').replace(/^models\//, ''), label: model.displayName || model.name || '' }))
           .filter(model => model.name)
           .sort((a, b) => a.name.localeCompare(b.name));
         if (!models.length) throw new Error('এই API Key দিয়ে generateContent সমর্থিত কোনো মডেল পাওয়া যায়নি।');
@@ -467,7 +467,7 @@
         const reason = data?.promptFeedback?.blockReason;
         throw new Error(reason ? 'Gemini অনুরোধটি ব্লক করেছে: ' + reason : 'AI থেকে কোনো উত্তর পাওয়া যায়নি।');
       }
-      const cleanText = responseText.replace(/^\`\`\`(?:json)?\\s*/i, '').replace(/\\s*\`\`\`$/, '');
+      const cleanText = responseText.replace(/^\`\`\`(?:json)?\s*/i, '').replace(/\s*\`\`\`$/, '');
       try {
         return JSON.parse(cleanText);
       } catch {
